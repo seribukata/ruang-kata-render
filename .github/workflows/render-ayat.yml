@@ -38,9 +38,9 @@ jobs:
           MOTIVASI: ${{ inputs.motivasi }}
         run: |
           printf '%s' "$ARAB" > arab.txt
-          printf '%s' "$LATIN" | fold -s -w 34 > latin.txt
-          printf '%s' "$ARTI" | fold -s -w 32 > arti.txt
-          printf '%s' "$MOTIVASI" | fold -s -w 30 > motivasi.txt
+          printf '%s' "$LATIN" | fold -s -w 34 | tr -d '\r' > latin.txt
+          printf '%s' "$ARTI" | fold -s -w 32 | tr -d '\r' > arti.txt
+          printf '%s' "$MOTIVASI" | fold -s -w 30 | tr -d '\r' > motivasi.txt
           SANS=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
           NASKH=$(fc-list | grep -i "NotoNaskhArabic" | head -1 | cut -d: -f1)
           ffmpeg -y -f lavfi -i "gradients=s=1080x1920:c0=0x0b2e24:c1=0x14532d:c2=0x052e22:c3=0x1a3a2a:speed=0.01:d=30:r=30" -i assets/musik.mp3 -filter_complex "[0:v]drawtext=fontfile=$SANS:text='$JUDUL':fontcolor=0xd4af37:fontsize=64:x=(w-text_w)/2:y=400,drawtext=fontfile=$NASKH:textfile=arab.txt:fontcolor=white:fontsize=56:x=(w-text_w)/2:y=580:enable='gte(t,1)',drawtext=fontfile=$SANS:textfile=latin.txt:fontcolor=0xe7e5e4:fontsize=40:line_spacing=14:x=(w-text_w)/2:y=780:text_align=C:enable='gte(t,5)',drawtext=fontfile=$SANS:textfile=arti.txt:fontcolor=white:fontsize=42:line_spacing=14:x=(w-text_w)/2:y=1010:text_align=C:enable='gte(t,10)',drawtext=fontfile=$SANS:textfile=motivasi.txt:fontcolor=0xd4af37:fontsize=44:line_spacing=14:x=(w-text_w)/2:y=1260:text_align=C:enable='gte(t,16)'[v];[1:a]atrim=0:30,afade=t=out:st=27:d=3[a]" -map "[v]" -map "[a]" -c:v libx264 -pix_fmt yuv420p -profile:v high -level 4.1 -r 30 -c:a aac -b:a 128k -t 30 -movflags +faststart hasil-ayat.mp4
