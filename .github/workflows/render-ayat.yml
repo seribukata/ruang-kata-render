@@ -25,7 +25,7 @@ on:
       musik:
         description: "Musik: first-light atau piano-pagi"
         required: true
-        default: "piano-pagi"
+        default: "first-light"
 jobs:
   render:
     runs-on: ubuntu-latest
