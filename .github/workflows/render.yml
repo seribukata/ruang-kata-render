@@ -1,0 +1,37 @@
+name: Render Video
+on:
+  workflow_dispatch:
+    inputs:
+      judul:
+        description: "Judul video"
+        required: true
+        default: "Ruang Kata"
+      baris1:
+        description: "Baris teks 1"
+        required: true
+        default: "Pelan-pelan,"
+      baris2:
+        description: "Baris teks 2"
+        required: true
+        default: "yang penting tak berhenti."
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg dan font
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - name: Render video vertikal 1080x1920
+        env:
+          JUDUL: ${{ inputs.judul }}
+          BARIS1: ${{ inputs.baris1 }}
+          BARIS2: ${{ inputs.baris2 }}
+        run: |
+          FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          ffmpeg -y -f lavfi -i "gradients=s=1080x1920:c0=0x0b2e24:c1=0x14532d:c2=0x052e22:c3=0x1a3a2a:speed=0.01:d=20:r=30" -f lavfi -i "sine=frequency=220:d=20" -vf "drawtext=fontfile=$FONT:text='$JUDUL':fontcolor=0xd4af37:fontsize=72:x=(w-text_w)/2:y=520,drawtext=fontfile=$FONT:text='$BARIS1':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=880:enable='gte(t,2)',drawtext=fontfile=$FONT:text='$BARIS2':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=980:enable='gte(t,4)'" -c:v libx264 -pix_fmt yuv420p -profile:v high -level 4.1 -r 30 -c:a aac -b:a 128k -shortest -movflags +faststart hasil.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 hasil.mp4
+      - name: Unggah hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-hasil
+          path: hasil.mp4
