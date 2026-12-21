@@ -1,21 +1,30 @@
 name: Hapus Release Hasil
 # Push hapus-release.txt berisi tag release (satu per baris) yang sudah
-# terunduh + terverifikasi lokal; workflow menghapus release + tag-nya.
+# terunduh + terverifikasi lokal; workflow menghapus release + tag-nya,
+# plus artifact hasil-render-* yang sudah terpanen lokal.
 on:
   push:
     paths:
       - "hapus-release.txt"
+      - ".github/workflows/hapus-release.yml"
 permissions:
   contents: write
+  actions: write
 jobs:
   hapus:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Hapus release terdaftar
+      - name: Hapus release terdaftar + artifact hasil-render
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           while IFS= read -r tag; do
             [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag || true
           done < hapus-release.txt
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("hasil-render-")) | .id' \
+          | while read -r id; do
+              [ -n "$id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+            done
+          echo "Selesai."
