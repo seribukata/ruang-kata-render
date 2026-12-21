@@ -1,0 +1,21 @@
+name: Hapus Release Hasil
+# Push hapus-release.txt berisi tag release (satu per baris) yang sudah
+# terunduh + terverifikasi lokal; workflow menghapus release + tag-nya.
+on:
+  push:
+    paths:
+      - "hapus-release.txt"
+permissions:
+  contents: write
+jobs:
+  hapus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hapus release terdaftar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while IFS= read -r tag; do
+            [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag || true
+          done < hapus-release.txt

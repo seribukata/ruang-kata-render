@@ -1,0 +1,51 @@
+name: Render Batch Ayat
+# Render stok ayat bersambung (manifest data/masters.json + vo/masterNN/*.mp3).
+# Pemicu: push antrean.txt (isi: nomor master pisah spasi, kosong = semua)
+# atau workflow_dispatch. Hasil: artifact + aset Release hasil-<run>
+# (diunduh lokal, diverifikasi, lalu release dihapus lewat hapus-release.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      masters:
+        description: "Nomor master pisah spasi (kosong = semua di manifest)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "antrean.txt"
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang ffmpeg, font, Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core > /dev/null
+          pip install -q pillow
+          ls /usr/share/fonts/truetype/noto/ | grep -iE "NotoSans-(Bold|Regular)|NaskhArabic-Bold" || true
+      - name: Render
+        run: |
+          M="${{ github.event.inputs.masters }}"
+          if [ -z "$M" ] && [ -f antrean.txt ]; then M=$(cat antrean.txt); fi
+          echo "master: ${M:-semua}"
+          python3 render_batch.py $M
+          ls -la hasil/
+      - name: Verifikasi ffprobe
+        run: |
+          for f in hasil/*.mp4; do
+            ffprobe -v error -show_entries stream=width,height,codec_type -show_entries format=duration -of compact "$f"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render-${{ github.run_number }}
+          path: hasil/*.mp4
+          retention-days: 3
+      - name: Terbitkan aset Release untuk diunduh lokal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="hasil-${{ github.run_number }}"
+          gh release create "$TAG" hasil/*.mp4 --title "$TAG" --notes "Hasil render batch; dihapus sesudah terverifikasi lokal."
