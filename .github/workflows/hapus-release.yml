@@ -1,7 +1,8 @@
 name: Hapus Release Hasil
 # Push hapus-release.txt berisi tag release (satu per baris) yang sudah
 # terunduh + terverifikasi lokal; workflow menghapus release + tag-nya,
-# plus artifact hasil-render-* yang sudah terpanen lokal.
+# plus HANYA artifact yang namanya sama persis dengan tag terdaftar
+# (panen lain yang belum terdaftar tidak ikut terhapus).
 on:
   push:
     paths:
@@ -22,9 +23,12 @@ jobs:
           while IFS= read -r tag; do
             [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag || true
           done < hapus-release.txt
-          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.name | (startswith("hasil-render-") or startswith("hasil-desa3d-"))) | .id' \
-          | while read -r id; do
-              [ -n "$id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
-            done
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            TAG="$tag" gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.name == env.TAG) | .id' \
+            | while read -r id; do
+                [ -n "$id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+              done
+          done < hapus-release.txt
           echo "Selesai."
