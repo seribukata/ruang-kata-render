@@ -56,7 +56,7 @@ const grassTex=ctex(512,512,(g,w,h)=>{
  }else if(SAWAH){g.fillStyle='#7ab648';g.fillRect(0,0,w,h);
  for(let i=0;i<9000;i++){g.fillStyle=['#8fc455','#a8c95a','#c9c95e','#6aa83e','#d8d878'][i%5];
   g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,5+rnd()*8);}
- for(let i=0;i<40;i++){g.fillStyle='rgba(180,220,240,.45)';g.beginPath();g.ellipse(rnd()*w,rnd()*h,8+rnd()*20,3+rnd()*5,0,7);g.fill();}}
+ for(let i=0;i<40;i++){g.fillStyle='rgba(180,220,240,.45)';g.beginPath();g.ellipse(rnd()*w,rnd()*h,8+rnd()*20,3+rnd()*5,0,0,7);g.fill();}}
 else{g.fillStyle='#57a639';g.fillRect(0,0,w,h);
  for(let i=0;i<9000;i++){g.fillStyle=['#4c9730','#63b544','#6fc24e','#458a2b','#7cc95a'][i%5];
   g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,4+rnd()*7);}
