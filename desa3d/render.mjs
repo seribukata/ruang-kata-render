@@ -14,7 +14,7 @@ const episode=JSON.parse(fs.readFileSync(path.join(EP_DIR,'episode.json'),'utf8'
 const durs=lines.map((_,i)=>parseFloat(execSync(
  `ffprobe -v error -show_entries format=duration -of csv=p=0 "${path.join(EP_DIR,'vo','vo'+i+'.wav')}"`).toString()));
 const starts=[];let t=0.3;for(const d of durs){starts.push(t);t+=d+0.45;}
-const TOTAL=t+0.8,FPS=24,FRAMES=Math.round(TOTAL*FPS);
+const TOTAL=t+0.8;episode._total=TOTAL;FPS=24,FRAMES=Math.round(TOTAL*FPS);
 console.log('episode',episode.judul||EP_DIR,'total',TOTAL.toFixed(2),'frames',FRAMES);
 const chrome=process.env.CHROME_PATH||execSync(
  `find "${HERE}" -name chrome-headless-shell -type f 2>/dev/null | head -1`).toString().trim()

@@ -11,6 +11,7 @@ text-shadow:0 4px 0 #222,4px 0 0 #222,-4px 0 0 #222,0 -4px 0 #222,0 10px 24px rg
 import * as THREE from 'three';
 const EP=window.__EPISODE__||{};
 const TANAH=EP.latar==='tanah-awal'; // latar 2: tanah berbatu kering zaman awal
+const SAWAH=EP.latar==='sawah'; // latar 3: sawah bertingkat pagi
 const hex=c=>new THREE.Color(c||'#000000');
 const W=810,H=1440;
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -52,7 +53,11 @@ const grassTex=ctex(512,512,(g,w,h)=>{
   g.strokeStyle='rgba(90,60,35,.5)';for(let i=0;i<46;i++){g.beginPath();
    let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);
    for(let j=0;j<5;j++){x+=rnd()*46-23;y+=rnd()*30-15;g.lineTo(x,y);}g.stroke();}
- }else{g.fillStyle='#57a639';g.fillRect(0,0,w,h);
+ }else if(SAWAH){g.fillStyle='#7ab648';g.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){g.fillStyle=['#8fc455','#a8c95a','#c9c95e','#6aa83e','#d8d878'][i%5];
+  g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,5+rnd()*8);}
+ for(let i=0;i<40;i++){g.fillStyle='rgba(180,220,240,.45)';g.beginPath();g.ellipse(rnd()*w,rnd()*h,8+rnd()*20,3+rnd()*5,0,7);g.fill();}}
+else{g.fillStyle='#57a639';g.fillRect(0,0,w,h);
  for(let i=0;i<9000;i++){g.fillStyle=['#4c9730','#63b544','#6fc24e','#458a2b','#7cc95a'][i%5];
   g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,4+rnd()*7);}
  for(let i=0;i<60;i++){g.fillStyle='rgba(255,255,200,.5)';g.beginPath();g.arc(rnd()*w,rnd()*h,1.6,0,7);g.fill();}}},14,14);
@@ -165,7 +170,7 @@ for(let i=0;i<26;i++){const a=rnd()*6.28,r=9+rnd()*22;
  scene.add(im);})();
 
 // flowers (instanced) — hanya latar desa
-if(!TANAH)(function(){const g=new THREE.SphereGeometry(0.13,8,6);
+if(!TANAH&&!SAWAH)(function(){const g=new THREE.SphereGeometry(0.13,8,6);
  const im=new THREE.InstancedMesh(g,M(0xffffff,0.7),260);
  const d=new THREE.Object3D(),c=new THREE.Color();
  const cols=[0xff7fae,0xffd93b,0xffffff,0xc39bff,0xff9d5c];
@@ -224,8 +229,8 @@ if(TANAH){ // tenda kulit sederhana zaman awal
   log.position.set(3.4+(rnd()-0.5)*0.5,0.14+i*0.19,-3.4+(rnd()-0.5)*0.6);
   log.castShadow=true;scene.add(log);}
 }
-const hut=new THREE.Group();hut.position.set(-2.6,0,-7);hut.rotation.y=0.32;if(!TANAH)scene.add(hut);
-if(!TANAH)(function(){const wood=M(0x7a5230),plank=new THREE.MeshStandardMaterial({map:plankTex,roughness:0.95});
+const hut=new THREE.Group();hut.position.set(-2.6,0,-7);hut.rotation.y=0.32;if(!TANAH&&!SAWAH)scene.add(hut);
+if(!TANAH&&!SAWAH)(function(){const wood=M(0x7a5230),plank=new THREE.MeshStandardMaterial({map:plankTex,roughness:0.95});
  const thatch=new THREE.MeshStandardMaterial({map:thatchTex,roughness:1,emissive:0x5a4210,emissiveMap:thatchTex,emissiveIntensity:0.55});
  [[-2.3,-1.7],[2.3,-1.7],[-2.3,1.7],[2.3,1.7]].forEach(p=>{
   const post=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.18,2.5,8),wood);
@@ -276,6 +281,46 @@ if(!TANAH)(function(){const wood=M(0x7a5230),plank=new THREE.MeshStandardMateria
   new THREE.MeshStandardMaterial({map:plankTex,roughness:1,side:THREE.DoubleSide}));
  basket.position.set(-3.2,0.35,2.3);basket.castShadow=true;hut.add(basket);
 })();
+
+
+// ---- sawah bertingkat (latar sawah)
+if(SAWAH){
+ const cols=[0x8fc455,0xa8c95a,0xc9c95e,0x7ab648,0xb8d06a,0xd8d878];
+ for(let i=0;i<6;i++){const wdt=64-i*7,dep=7,hh=0.55+i*0.5;
+  [-1,1].forEach(sd=>{const t=new THREE.Mesh(new THREE.BoxGeometry(wdt/2,hh,dep),
+    M(cols[(i+(sd>0?2:0))%6],1));
+   t.position.set(sd*(wdt/4+2.2),hh/2,-16-i*6.4);t.receiveShadow=true;scene.add(t);
+   const water=new THREE.Mesh(new THREE.BoxGeometry(wdt/2-1.2,0.08,dep-1.4),
+    M(0x9fd4e8,0.25,{transparent:true,opacity:0.85}));
+   water.position.set(sd*(wdt/4+2.2),hh+0.05,-16-i*6.4);scene.add(water);});}
+ // rumpun padi kuning instanced
+ const im=new THREE.InstancedMesh(new THREE.ConeGeometry(0.34,1.15,6),
+  M(0xd8c95e,1,{flatShading:true}),700);
+ const d=new THREE.Object3D(),c=new THREE.Color();
+ for(let i=0;i<700;i++){const sd=i%2?1:-1;
+  d.position.set(sd*(4.5+rnd()*22),0.55,4-rnd()*30);
+  d.rotation.set((rnd()-0.5)*0.3,rnd()*6.28,(rnd()-0.5)*0.3);
+  const sc=0.8+rnd()*0.9;d.scale.set(sc,sc,sc);d.updateMatrix();
+  im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.setHSL(0.13+rnd()*0.04,0.65,0.42+rnd()*0.16));}
+ scene.add(im);
+ // saung sederhana + karung gabah
+ const saung=new THREE.Group();saung.position.set(-5.2,0,-8);saung.rotation.y=0.4;scene.add(saung);
+ const wood=M(0x7a5230),plank=new THREE.MeshStandardMaterial({map:plankTex,roughness:0.95});
+ const thatch=new THREE.MeshStandardMaterial({map:thatchTex,roughness:1});
+ [[-1.8,-1.3],[1.8,-1.3],[-1.8,1.3],[1.8,1.3]].forEach(p=>{
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.15,2.3,8),wood);
+  post.position.set(p[0],1.15,p[1]);post.castShadow=true;saung.add(post);});
+ const fl=new THREE.Mesh(new THREE.BoxGeometry(4.4,0.2,3.4),plank);
+ fl.position.y=1.1;fl.castShadow=fl.receiveShadow=true;saung.add(fl);
+ [-1,1].forEach(sd=>{const roof=new THREE.Mesh(new THREE.BoxGeometry(5.4,0.24,2.7),thatch);
+  roof.position.set(0,3.1,sd*1.05);roof.rotation.x=-sd*0.6;roof.castShadow=true;saung.add(roof);});
+ [[-1.1,0.6],[0.1,0.9],[1.2,0.5]].forEach(p=>{
+  const sack=new THREE.Mesh(new THREE.SphereGeometry(0.58,12,10),M(0xd8c49a,1));
+  sack.position.set(p[0],1.62,p[1]);sack.scale.y=0.85;sack.castShadow=true;saung.add(sack);});
+ const basket=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.45,0.75,12,1,true),
+  new THREE.MeshStandardMaterial({map:plankTex,roughness:1,side:THREE.DoubleSide}));
+ basket.position.set(3.4,0.38,2.4);basket.castShadow=true;saung.add(basket);
+}
 
 // wooden label boards
 function label(text,x,y,z,ry=0,s=1){const g=new THREE.Group();
@@ -397,7 +442,7 @@ const KEYS=[
  [28.5,[3.4,4.2,13.5], [-0.8,3.0,-6]],
  [33,  [0,5.4,20],   [-0.6,3.4,-6]]];
 const smooth=k=>k*k*(3-2*k);
-function camAt(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;
+function camAt(t0){const t=t0*33/(EP._total||33);let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;
  const a=KEYS[i],b=KEYS[i+1],k=smooth(Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))));
  const L=(u,v)=>u+(v-u)*k;
  camera.position.set(L(a[1][0],b[1][0]),L(a[1][1],b[1][1]),L(a[1][2],b[1][2]));
