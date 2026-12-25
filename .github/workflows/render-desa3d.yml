@@ -58,10 +58,12 @@ jobs:
         working-directory: desa3d
         run: |
           mkdir -p ../hasil
+          for f in episodes/${{ matrix.episode }}/vo/*.mp3.b64; do [ -e "$f" ] && base64 -d "$f" > "${f%.b64}"; done
+          ls episodes/${{ matrix.episode }}/vo/ | head
           export CHROME_PATH=$(find .browsers -name chrome-headless-shell -type f | head -1)
           echo "chrome: $CHROME_PATH"
           time node render.mjs "episodes/${{ matrix.episode }}" \
-            "../hasil/${{ matrix.episode }}.mp4" ../assets/musik-night-reflection.mp3
+            "../hasil/${{ matrix.episode }}.mp4"
           ls -la ../hasil/
       - name: Verifikasi ffprobe
         run: |

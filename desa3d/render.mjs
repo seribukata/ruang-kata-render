@@ -8,11 +8,14 @@ import fs from 'fs'; import path from 'path'; import http from 'http';
 import {fileURLToPath} from 'url';
 const HERE=path.dirname(fileURLToPath(import.meta.url));
 const EP_DIR=path.resolve(process.argv[2]), OUT=path.resolve(process.argv[3]);
-const MUSIC=process.argv[4]?path.resolve(process.argv[4]):null;
+let MUSIC=process.argv[4]?path.resolve(process.argv[4]):null; // musik per episode: episode.json 'musik' -> ../../assets/
 const lines=fs.readFileSync(path.join(EP_DIR,'lines.txt'),'utf8').trim().split('\n').map(s=>s.trim());
 const episode=JSON.parse(fs.readFileSync(path.join(EP_DIR,'episode.json'),'utf8'));
+if(!MUSIC&&episode.musik){const cand=path.resolve(EP_DIR,'..','..','assets',episode.musik);if(fs.existsSync(cand))MUSIC=cand;else console.log('musik episode tidak ditemukan:',cand);}
+console.log('musik',MUSIC);
+const voFile=i=>{const w=path.join(EP_DIR,'vo','vo'+i+'.wav');return fs.existsSync(w)?w:path.join(EP_DIR,'vo','vo'+i+'.mp3');};
 const durs=lines.map((_,i)=>parseFloat(execSync(
- `ffprobe -v error -show_entries format=duration -of csv=p=0 "${path.join(EP_DIR,'vo','vo'+i+'.wav')}"`).toString()));
+ `ffprobe -v error -show_entries format=duration -of csv=p=0 "${voFile(i)}"`).toString()));
 const starts=[];let t=0.3;for(const d of durs){starts.push(t);t+=d+0.45;}
 const TOTAL=t+0.8;episode._total=TOTAL;const FPS=24,FRAMES=Math.round(TOTAL*FPS);
 console.log('episode',episode.judul||EP_DIR,'total',TOTAL.toFixed(2),'frames',FRAMES);
@@ -54,7 +57,7 @@ await browser.close();srv.close();
 console.log('render seconds',((Date.now()-t0)/1000).toFixed(1));
 // mux VO (adelay per baris) + musik rendah
 const inputs=['-i',silent];
-lines.forEach((_,i)=>inputs.push('-i',path.join(EP_DIR,'vo','vo'+i+'.wav')));
+lines.forEach((_,i)=>inputs.push('-i',voFile(i)));
 if(MUSIC)inputs.push('-stream_loop','-1','-i',MUSIC);
 let fc='';lines.forEach((_,i)=>{fc+=`[${i+1}:a]adelay=${Math.round(starts[i]*1000)}|${Math.round(starts[i]*1000)}[a${i}];`;});
 let mixIn=lines.map((_,i)=>`[a${i}]`).join('');
