@@ -1,0 +1,81 @@
+name: Render Stok 3D Desa
+# Render episode template desa3d/ (three.js headless + ffmpeg).
+# Pemicu: push antrean-desa3d.txt (nama episode, satu per baris)
+# atau workflow_dispatch. Tiap episode = job paralel (matrix).
+# Hasil: artifact + aset Release hasil-desa3d-<run>-<episode>
+# (diunduh lokal, diverifikasi, lalu release+artifact dihapus).
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Nama episode pisah spasi (kosong = antrean-desa3d.txt)"
+        required: false
+        default: ""
+  push:
+    paths:
+      - "antrean-desa3d.txt"
+      - "desa3d/**"
+      - ".github/workflows/render-desa3d.yml"
+permissions:
+  contents: write
+jobs:
+  siapkan:
+    runs-on: ubuntu-latest
+    outputs:
+      episodes: ${{ steps.daftar.outputs.episodes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: daftar
+        run: |
+          M="${{ github.event.inputs.episodes }}"
+          if [ -n "$M" ]; then LIST=$(echo "$M" | tr ' ' '\n');
+          else LIST=$(grep -v '^\s*$' antrean-desa3d.txt || true); fi
+          JSON=$(echo "$LIST" | jq -R . | jq -sc .)
+          echo "episodes=$JSON" >> "$GITHUB_OUTPUT"
+          echo "episode: $JSON"
+  render:
+    needs: siapkan
+    if: needs.siapkan.outputs.episodes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        episode: ${{ fromJson(needs.siapkan.outputs.episodes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Pasang ffmpeg, font, paket node, chrome-headless-shell
+        working-directory: desa3d
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core > /dev/null
+          npm install --no-fund --no-audit puppeteer-core three @puppeteer/browsers
+          npx @puppeteer/browsers install chrome-headless-shell@stable --path .browsers
+      - name: Render episode
+        working-directory: desa3d
+        run: |
+          mkdir -p ../hasil
+          export CHROME_PATH=$(find .browsers -name chrome-headless-shell -type f | head -1)
+          echo "chrome: $CHROME_PATH"
+          time node render.mjs "episodes/${{ matrix.episode }}" \
+            "../hasil/${{ matrix.episode }}.mp4" ../assets/musik-night-reflection.mp3
+          ls -la ../hasil/
+      - name: Verifikasi ffprobe
+        run: |
+          ffprobe -v error -show_entries stream=width,height,codec_type,sample_rate,channels \
+            -show_entries format=duration,size -of compact "hasil/${{ matrix.episode }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hasil-desa3d-${{ github.run_number }}-${{ matrix.episode }}
+          path: hasil/${{ matrix.episode }}.mp4
+          retention-days: 3
+      - name: Terbitkan aset Release untuk diunduh lokal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="hasil-desa3d-${{ github.run_number }}-${{ matrix.episode }}"
+          gh release create "$TAG" "hasil/${{ matrix.episode }}.mp4" \
+            --title "$TAG" --notes "Hasil render stok 3D desa; dihapus sesudah terverifikasi lokal."

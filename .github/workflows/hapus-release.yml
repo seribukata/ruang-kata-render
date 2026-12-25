@@ -23,7 +23,7 @@ jobs:
             [ -n "$tag" ] && gh release delete "$tag" --yes --cleanup-tag || true
           done < hapus-release.txt
           gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.name | startswith("hasil-render-")) | .id' \
+            --jq '.artifacts[] | select(.name | (startswith("hasil-render-") or startswith("hasil-desa3d-"))) | .id' \
           | while read -r id; do
               [ -n "$id" ] && gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
             done
