@@ -1,0 +1,45 @@
+{
+ "bees": 0,
+ "caption": "Hati gelisah? Ingat Allah, hati menjadi tenteram. QS Ar-Ra'd: 28 #AyatMenjawab",
+ "judul": "Ayat Menjawab Hati Gelisah 29 Des",
+ "labels": [
+  "1. DZIKIR",
+  "2. HATI",
+  "3. TENTERAM"
+ ],
+ "skyTop": "#7a6fd0",
+ "skyBottom": "#ffd9c2",
+ "fog": "#e8d8e8",
+ "sun": "#ffe8d0",
+ "sunIntensity": 2.4,
+ "characters": [
+  {
+   "robe": "#5a4a8a",
+   "cap": "#f0e0c0",
+   "x": -2.8,
+   "z": 3.6,
+   "ry": 0.4
+  },
+  {
+   "robe": "#2e7a7a",
+   "cap": "#3a2c22",
+   "x": 2.6,
+   "z": 3.3,
+   "ry": -0.45
+  }
+ ],
+ "dalil": [
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28",
+  "QS AR-RA'D 28"
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "latar": "sawah",
+ "bees": 0,
+ "caption": "Angin, awan, lalu hujan. Semua atas kehendak Allah. QS Ar-Rum: 48 #AyatMenjawab",
+ "judul": "Ayat Menjawab Hujan 30 Des",
+ "labels": [
+  "1. ANGIN",
+  "2. AWAN",
+  "3. HUJAN"
+ ],
+ "skyTop": "#3a6fb8",
+ "skyBottom": "#cfe4f2",
+ "fog": "#b8d0e0",
+ "sun": "#eaf2ff",
+ "sunIntensity": 2.2,
+ "characters": [
+  {
+   "robe": "#2e5a8a",
+   "cap": "#c9a13e",
+   "x": -2.8,
+   "z": 3.6,
+   "ry": 0.4
+  },
+  {
+   "robe": "#3e7a4a",
+   "cap": "#3a2c22",
+   "x": 2.6,
+   "z": 3.3,
+   "ry": -0.45
+  }
+ ],
+ "dalil": [
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "PENJELASAN UMUM",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48",
+  "QS AR-RUM 48"
+ ]
+}

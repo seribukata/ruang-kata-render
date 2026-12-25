@@ -1,0 +1,47 @@
+{
+ "latar": "tanah-awal",
+ "bees": 0,
+ "caption": "Malam untuk istirahat, siang untuk bangkit. QS Al-Furqan: 47 #AyatMenjawab",
+ "judul": "Ayat Menjawab Tidur 31 Des",
+ "labels": [
+  "1. MALAM",
+  "2. TIDUR",
+  "3. SIANG"
+ ],
+ "skyTop": "#2e3a6e",
+ "skyBottom": "#f2a65e",
+ "fog": "#d8b090",
+ "sun": "#ffb070",
+ "sunIntensity": 2.0,
+ "characters": [
+  {
+   "robe": "#3a3a6e",
+   "cap": "#f0e0c0",
+   "x": -2.8,
+   "z": 3.6,
+   "ry": 0.4
+  },
+  {
+   "robe": "#8a5a2e",
+   "cap": "#3a2c22",
+   "x": 2.6,
+   "z": 3.3,
+   "ry": -0.45
+  }
+ ],
+ "dalil": [
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47",
+  "QS AL-FURQAN 47"
+ ]
+}
