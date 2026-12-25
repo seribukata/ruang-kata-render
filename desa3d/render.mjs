@@ -39,7 +39,7 @@ await page.waitForFunction('window.__ready===true',{timeout:60000});
 const silent=OUT.replace(/\.mp4$/,'-silent.mp4');
 const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(FPS),'-i','-',
  '-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-pix_fmt','yuv420p','-profile:v','high',
- '-crf','18','-preset','veryfast','-movflags','+faststart',silent],
+ '-crf','21','-preset','medium','-movflags','+faststart',silent],
  {stdio:['pipe','inherit','inherit']});
 const t0=Date.now();
 const LIMIT=process.env.FRAMES_LIMIT?parseInt(process.env.FRAMES_LIMIT):FRAMES;

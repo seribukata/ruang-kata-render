@@ -17,12 +17,13 @@ episodes/<nama>/
 - `skyTop`, `skyBottom`, `fog`, `sun`, `sunIntensity` — warna langit/cahaya
 - `labels` — maks 3 label papan kayu
 - `bees` — jumlah lebah (0 untuk sirah)
-- `props` — `"kurban"` menambah altar api + gagak terbang; kosongkan untuk desa biasa
+- `latar` — perpustakaan latar: kosong/`desa` (desa hijau lebah) atau `tanah-awal` (tanah berbatu kering, tenda kulit, kurma/pohon kering, bukit batu, langit senja; tanpa kandang/sarang)
+- `props` — `"kurban"` menambah altar batu api + gagak terbang jauh dari kamera; kosongkan untuk desa biasa
 - `characters` — 2 tokoh: `robe`, `cap`, `x`, `z`, `ry` (chibi generik; wajah nabi tidak ditampilkan)
 - `dalil` — pil dalil per baris, sejajar lines.txt
 
 Contoh siap: `episodes/lebah` (Ayat Menjawab QS An-Nahl 69),
-`episodes/sirah-ep7` (dua putra Adam QS Al-Ma'idah 27-32).
+`episodes/sirah-ep7` (dua putra Adam, latar desa), `episodes/sirah-ep7-tanah-awal` (episode sama, latar tanah-awal).
 
 ## Render lokal / Colab
 ```
